@@ -1,0 +1,37 @@
+resources:
+  jobs:
+    prior_auth_pipeline:
+      name: prior-auth-document-intelligence
+      description: Unit tests, then ingest, parse, extract, validate, route, de-identify and evaluate prior-auth documents.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: experiment_path
+          default: ${var.experiment_path}
+        - name: n_documents
+          default: ${var.n_documents}
+        - name: seed
+          default: "7"
+        - name: reset
+          default: "false"
+      tasks:
+        - task_key: unit_tests
+          notebook_task:
+            notebook_path: ../notebooks/run_unit_tests.ipynb
+        - task_key: document_intelligence
+          depends_on:
+            - task_key: unit_tests
+          notebook_task:
+            notebook_path: ../notebooks/prior_auth_document_intelligence.ipynb
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      tags:
+        project: prior-auth-document-intelligence
+        domain: healthcare
